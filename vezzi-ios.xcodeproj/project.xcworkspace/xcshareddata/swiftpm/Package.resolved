@@ -1,6 +1,15 @@
 {
-  "originHash" : "814ee1b1450b7385c59af605193fa11a353c934d8aa583ccf899f0abc5e8bde5",
+  "originHash" : "191bf64dc4fb73c62e55b8c7b32100f337e4db4fd795554637143467ca407494",
   "pins" : [
+    {
+      "identity" : "kingfisher",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/onevcat/Kingfisher.git",
+      "state" : {
+        "revision" : "21caad71af5d1cb34ab174786e75c864fd2417bd",
+        "version" : "8.16.0"
+      }
+    },
     {
       "identity" : "lottie-spm",
       "kind" : "remoteSourceControl",

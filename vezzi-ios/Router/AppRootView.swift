@@ -4,6 +4,7 @@ import SwiftUI
 struct AppRootView: View {
     @StateObject private var preferences: ShoppingPreferences
     @StateObject private var appRouter: AppRouter
+    @StateObject private var imageRetries: CatalogImageRetries
     @ObservedObject private var productSelection: ProductSelection
     private let shoppingList: ShoppingListRepository
     private let location: any DeviceLocating
@@ -22,6 +23,7 @@ struct AppRootView: View {
         contentScale: CGFloat = Const.defaultContentScale
     ) {
         self.catalog = catalog
+        _imageRetries = StateObject(wrappedValue: CatalogImageRetries(catalog: catalog))
         self.authentication = authentication
         _preferences = StateObject(wrappedValue: ShoppingPreferences(authentication: authentication))
         let list = shoppingList ?? ShoppingListRepository()
@@ -71,6 +73,11 @@ struct AppRootView: View {
                                      list: shoppingList, location: location)
         }
         .fullScreenCover(item: $appRouter.presentedCover, content: cover)
+        .onOpenURL { url in
+            if let planID = ShoppingActivityAttributes.planID(from: url) {
+                appRouter.openShoppingProgress(for: planID)
+            }
+        }
         .onChange(of: authentication.user) { _, user in
             if user == nil {
                 appRouter.popToRoot(in: .home)
@@ -81,6 +88,7 @@ struct AppRootView: View {
             if case .profile? = appRouter.presentedSheet { appRouter.dismissSheet() }
         }
         .environment(\.preferredShoppingMode, preferences.mode)
+        .environment(\.catalogImageRetries, imageRetries)
         .environment(\.hasCompletedShoppingSurvey, preferences.hasCompletedSurvey)
         .environmentObject(appRouter)
         .modifier(CartAdditionNoticePresenter(hasAddedProduct: productSelection.hasAddedProductThisSession,
